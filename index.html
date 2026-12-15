@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ringkasan Qiradh &amp; Syirkah — At-Talqin</title>
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --card: #ffffff;
+      --ink: #172033;
+      --muted: #52607a;
+      --accent: #1d4ed8;
+      --border: #dce2ee;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.65;
+    }
+
+    .lock-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .lock-box {
+      width: 100%;
+      max-width: 410px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+    }
+
+    .lock-box h1 {
+      margin: 0 0 8px;
+      font-size: 20px;
+    }
+
+    .lock-box p {
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--ink);
+    }
+
+    .lock-box input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 15px;
+      margin-bottom: 14px;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .lock-box button.btn-primary {
+      width: 100%;
+      padding: 12px 14px;
+      border: 0;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .request-box {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .btn-request {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 9px 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #f8fafc;
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .error-msg {
+      color: #b91c1c;
+      font-size: 13px;
+      margin-top: 10px;
+      min-height: 18px;
+    }
+
+    .reader {
+      display: none;
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 24px 18px 60px;
+    }
+
+    .topbar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .topbar-title {
+      font-weight: 700;
+      font-size: 16px;
+    }
+
+    .topbar-note {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .reader-badge {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      margin-top: 4px;
+    }
+
+    .btn-lock {
+      padding: 8px 14px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--ink);
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .chapter {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+      margin-bottom: 20px;
+    }
+
+    .chapter h2 {
+      margin: 0 0 14px;
+      font-size: 19px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .group-title {
+      font-weight: 700;
+      color: var(--accent);
+      margin: 16px 0 6px;
+      font-size: 15px;
+    }
+
+    ul.tree {
+      margin: 0;
+      padding-left: 20px;
+    }
+
+    ul.tree li {
+      margin-bottom: 6px;
+    }
+
+    ul.tree ul {
+      margin-top: 4px;
+      padding-left: 20px;
+    }
+
+    .ar {
+      font-family: "Traditional Arabic", "Amiri", "Scheherazade New", serif;
+      font-size: 20px;
+      line-height: 1.9;
+      direction: rtl;
+      unicode-bidi: isolate;
+    }
+
+    .footer-notice {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 24px;
+      line-height: 1.6;
+    }
+
+    @media print {
+      body {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <section class="lock-screen" id="lockScreen">
+    <form class="lock-box" id="loginForm">
+      <h1>Login Pembaca</h1>
+      <p>Masukkan ID dan sandi yang telah disetujui untuk membuka ringkasan Bab Qiradh &amp; Bab Syirkah (At-Talqin).</p>
+
+      <label class="field-label" for="idInput">ID Pembaca</label>
+      <input type="text" id="idInput" placeholder="Masukkan ID terdaftar..." autocomplete="off" required />
+
+      <label class="field-label" for="passwordInput">Sandi</label>
+      <input type="password" id="passwordInput" placeholder="Masukkan sandi..." autocomplete="off" required />
+
+      <button type="submit" class="btn-primary">Masuk &amp; Buka Materi</button>
+      <div class="error-msg" id="errorMsg"></div>
+
+      <div class="request-box">
+        Belum punya akun atau ingin mengajukan ID &amp; sandi sendiri? Akses aktif setelah disetujui pemilik materi.
+        <div>
+          <a class="btn-request" id="requestAccountBtn" href="https://api.whatsapp.com/send?phone=6285732021081" target="_blank" rel="noopener noreferrer">Ajukan ID &amp; Sandi via WhatsApp</a>
+        </div>
+      </div>
+    </form>
+  </section>
+
+  <main class="reader" id="readerView">
+    <div class="topbar">
+      <div>
+        <div class="topbar-title">Bab Qiradh &amp; Bab Syirkah — Kitab At-Talqin</div>
+        <div class="topbar-note">Hak cipta &amp; penyusun: Nurul Huda Alkautsar • Dilarang menyalin, mencetak, atau menyebarluaskan</div>
+        <div class="reader-badge" id="activeReaderInfo">Pembaca Aktif: -</div>
+      </div>
+      <button type="button" class="btn-lock" id="lockBtn">Keluar / Kunci</button>
+    </div>
+
+    <article class="chapter">
+      <h2>BAB QIRADH (MUDHARABAH) — <span class="ar">بَابُ الْقِرَاضِ</span></h2>
+
+      <div class="group-title">1. Akad, Modal &amp; Sifat Dasar</div>
+      <ul class="tree">
+        <li><span class="ar">الْقِرَاضُ جَائِزٌ</span>: Sah dilakukan untuk mencari karunia Allah; laba dibagi sesuai kesepakatan (<span class="ar">وَيَكُونُ الرِّبْحُ بَيْنَهُمَا عَلَى مَا يَتَّفِقَانِ عَلَيْهِ</span>), bahkan boleh seluruh laba untuk satu pihak menurut redaksi kitab (<span class="ar">إِنْ عَقَدَهُ عَلَى أَنْ جَمِيعَ الرِّبْحِ لِأَحَدِهِمَا جَازَ</span>)</li>
+        <li><span class="ar">رَأْسُ الْمَالِ</span>: Wajib berupa dirham &amp; dinar (<span class="ar">سِوَى الدَّرَاهِمِ وَالدَّنَانِيرِ</span>), bukan barang dagangan (<span class="ar">عَرَضاً</span>)
+          <ul>
+            <li><span class="ar">التِّبْرُ وَالنُّقَارُ</span> (emas mentah &amp; pecahan logam mulia): terdapat khilaf (<span class="ar">خِلَافٌ</span>)</li>
+          </ul>
+        </li>
+        <li><span class="ar">عَقْدٌ خَارِجٌ عَنِ الْأُصُولِ</span>: Pengecualian dari larangan gharar (<span class="ar">الْغَرَرُ</span>) &amp; sewa tak jelas
+          <ul>
+            <li><span class="ar">السِّمَةُ الْأَسَاسِيَّةُ</span>: Tidak mengikat mutlak (<span class="ar">الْجَوَازُ دُونَ اللُّزُومِ</span>), bisa dibatalkan kecuali sudah terkait hak pihak lain (<span class="ar">إِلَّا أَنْ يَتَعَلَّقَ لِلْآخَرِ فِيهِ حَقٌّ</span>)</li>
+            <li><span class="ar">مَنْعُ الْجَمْعِ</span>: Dilarang digabung dengan akad lain (<span class="ar">لَا يَجُوزُ أَنْ يَنْضَمَّ إِلَيْهِ عَقْدُ غَيْرِهِ</span>) kecuali sesuai ketentuan tambahannya</li>
+          </ul>
+        </li>
+      </ul>
+
+      <div class="group-title">2. Pengelolaan, Safar &amp; Risiko</div>
+      <ul class="tree">
+        <li><span class="ar">السَّفَرُ بِالْمَالِ</span>: Boleh bersafar membawa modal kecuali dilarang (<span class="ar">إِلَّا أَنْ يُشْتَرَطَ تَرْكُ السَّفَرِ</span>)
+          <ul>
+            <li><span class="ar">النَّفَقَةُ الزَّائِدَةُ</span>: Selisih biaya nafkah safar di atas nafkah menetap (<span class="ar">نَفَقَةِ الْحَضَرِ</span>) diambil dari harta modal</li>
+          </ul>
+        </li>
+        <li><span class="ar">الْبَيْعُ بِدَيْنٍ</span> (Jual beli utang): Tidak boleh kecuali diizinkan (<span class="ar">إِلَّا أَنْ يُؤْذَنَ لَهُ</span>)</li>
+        <li><span class="ar">الْخُسْرَانُ وَضَيَاعُ الْمَالِ</span>: Kerugian usaha &amp; hilangnya modal ditanggung pemilik modal (<span class="ar">عَلَى رَبِّ الْمَالِ</span>), kecuali jika ada kelalaian pengelola (<span class="ar">تَفْرِيطٌ</span>)</li>
+      </ul>
+
+      <div class="group-title">3. Sengketa &amp; Laba Pascarugi</div>
+      <ul class="tree">
+        <li><span class="ar">النِّزَاعُ فِي نَوْعِ الْعَقْدِ</span> (Pengelola: <span class="ar">قِرَاضٌ</span> vs Pemilik: <span class="ar">سَلَفٌ</span> / pinjaman)
+          <ul>
+            <li>Ucapan pemilik modal yang dimenangkan (<span class="ar">فَالْقَوْلُ قَوْلُ رَبِّ الْمَالِ</span>)</li>
+          </ul>
+        </li>
+        <li><span class="ar">الرِّبْحُ بَعْدَ الْخُسْرَانِ</span> (Laba setelah rugi):
+          <ul>
+            <li><span class="ar">قَبْلَ التَّفَاصُلِ</span> (Belum perhitungan/pemisahan): Laba menutup kekurangan modal dulu (<span class="ar">إِكْمَالُ رَأْسِ الْمَالِ</span>) sebelum pengelola mendapat bagian</li>
+            <li><span class="ar">بَعْدَ التَّفَاصُلِ</span> (Sudah perhitungan/pemisahan): Kerugian tidak ditutup dari laba baru (<span class="ar">لَمْ يُجْبَرِ الْخُسْرَانُ</span>); laba baru berlaku hukumnya sendiri</li>
+          </ul>
+        </li>
+      </ul>
+
+      <div class="group-title">4. Wafat, Qiradh Fasid &amp; Zakat</div>
+      <ul class="tree">
+        <li><span class="ar">مَوْتُ أَحَدِ الْمُتَقَارِضَيْنِ</span>: Wafat tidak membatalkan akad (<span class="ar">لَا يُفْسَخُ الْعَقْدُ</span>)
+          <ul>
+            <li><span class="ar">وَرَثَةُ الْعَامِلِ</span>: Ahli waris yang amanah (<span class="ar">أُمَنَاءَ</span>) atau menunjuk wakil amanah boleh melanjutkan, atau menyerahkan modal (<span class="ar">أَسْلَمُوهُ</span>) bila tidak mampu</li>
+          </ul>
+        </li>
+        <li><span class="ar">الْقِرَاضُ الْفَاسِدُ</span> (Akad rusak/tidak sah): Dua riwayat (<span class="ar">رِوَايَتَانِ</span>) hak pengelola:
+          <ul>
+            <li><span class="ar">أُجْرَةُ الْمِثْلِ</span> (Upah sepadan): Menjadi tanggungan pemilik modal (<span class="ar">بِذِمَّةِ رَبِّ الْمَالِ</span>)</li>
+            <li><span class="ar">قِرَاضُ الْمِثْلِ</span> (Bagi hasil sepadan): Diambil dari laba bila ada (<span class="ar">مِنْ رِبْحٍ إِنْ كَانَ</span>)</li>
+          </ul>
+        </li>
+        <li><span class="ar">الزَّكَاةُ</span> (Zakat):
+          <ul>
+            <li><span class="ar">زَكَاةُ رَأْسِ الْمَالِ وَالرِّبْحِ</span>: Zakat modal &amp; laba yang mengikutinya pada pemilik modal</li>
+            <li><span class="ar">حِصَّةُ الْعَامِلِ</span>: Bagian laba pengelola menurut redaksi kitab kena zakat saat genap haul modal (<span class="ar">بِحُلُولِ الْحَوْلِ عَلَى رَأْسِ الْمَالِ</span>)</li>
+            <li><span class="ar">شَرْطُ الزَّكَاةِ</span>: Syarat pengelola menanggung zakat modal &amp; laba tidak sah (<span class="ar">لَمْ يَجُزْ</span>)</li>
+          </ul>
+        </li>
+      </ul>
+    </article>
+
+    <article class="chapter">
+      <h2>BAB SYIRKAH (KONGSI) — <span class="ar">بَابٌ فِي الشَّرِكَةِ</span></h2>
+
+      <div class="group-title">1. Pembagian Umum &amp; Syirkah Wujuh</div>
+      <ul class="tree">
+        <li><span class="ar">الشَّرِكَةُ ضَرْبَانِ</span>: Terbagi menjadi dua macam: dengan modal (<span class="ar">بِمَالٍ</span>) atau tanpa modal (<span class="ar">بِدُونٍ</span>)</li>
+        <li><span class="ar">شِرْكَةُ الْوُجُوهِ</span> (Kongsi atas tanggungan utang / <span class="ar">الذِّمَمِ</span> tanpa modal harta maupun keahlian/pekerjaan): Tidak sah / tidak diperbolehkan (<span class="ar">غَيْرُ جَائِزٍ</span>)
+          <ul>
+            <li>Contoh: Berserikat atas tanggungan utang, membeli barang sebagai tanggungan bersama, lalu membagi laba saat dijual</li>
+          </ul>
+        </li>
+      </ul>
+
+      <div class="group-title">2. Syirkah Mal (Modal)</div>
+      <ul class="tree">
+        <li><span class="ar">شِرْكَةُ الْعِنَانِ</span> (Syirkah 'Inan):
+          <ul>
+            <li>Masing-masing pihak menyetorkan modal pokok (<span class="ar">رَأْسَ مَالٍ</span>) &amp; mensyaratkan laba sesuai kadar modalnya (<span class="ar">يَشْتَرِطَ الرِّبْحَ بِقَدْرِهِ</span>)</li>
+            <li>Modal dicampur secara nyata (<span class="ar">مُشَاهَدَةً</span>) atau hukum (<span class="ar">حُكْماً</span>), seperti dalam satu peti/kotak simpanan (<span class="ar">صُنْدُوقٍ وَاحِدٍ أَوْ تَابُوتٍ وَاحِدٍ</span>)</li>
+            <li>Keduanya sama-sama mengelola harta tersebut (<span class="ar">يَعْمَلَانِ جَمِيعاً فِيهِ</span>)</li>
+          </ul>
+        </li>
+        <li><span class="ar">شِرْكَةُ الْمُفَاوَضَةِ</span> (Syirkah Mufawadhah):
+          <ul>
+            <li>Masing-masing pihak saling memberi wewenang penuh mengelola baik saat hadir maupun tidak hadir (<span class="ar">مَعَ حُضُورِهِ وَغَيْبَتِهِ</span>)</li>
+            <li>Kekuasaan/tindakan salah satu pihak setara pihak lainnya (<span class="ar">تَكُونُ يَدُهُ كَيَدِهِ</span>)</li>
+            <li>Berlaku sesuai ruang lingkup yang disepakati dalam akad &amp; sah (<span class="ar">وَكُلُّ ذَلِكَ جَائِزٌ</span>)</li>
+          </ul>
+        </li>
+      </ul>
+
+      <div class="group-title">3. Syirkah Abdan (Kerja / Keahlian)</div>
+      <ul class="tree">
+        <li><span class="ar">جَائِزَةٌ</span> (Sah dilakukan) dengan dua syarat utama (<span class="ar">شَرْطَانِ</span>):
+          <ul>
+            <li>Kesamaan jenis pekerjaan/profesi keduanya (<span class="ar">اتِّفَاقُ الصِّنَاعَتَيْنِ</span>)</li>
+            <li>Kesamaan tempat kerja (<span class="ar">وَالْمَكَانِ</span>)</li>
+          </ul>
+        </li>
+        <li>Tidak sah jika beda keahlian (<span class="ar">اخْتِلَافُ الصِّنَاعَتَيْنِ</span>), seperti tukang cuci kain (<span class="ar">قَصَّارٍ</span>), pandai besi (<span class="ar">حَدَّادٍ</span>), tukang sepatu/kulit (<span class="ar">إِسْكَافٍ</span>), atau penjahit (<span class="ar">خَيَّاطٍ</span>), maupun bekerja terpisah di dua tempat berbeda (<span class="ar">مُنْفَرِدَيْنِ فِي مَكَانَيْنِ</span>)</li>
+        <li>Tetap sah dalam kegiatan mencari kayu bakar (<span class="ar">الِاحْتِطَابِ</span>) dan berburu (<span class="ar">الِاصْطِيَادِ</span>)</li>
+      </ul>
+
+      <div class="group-title">4. Ketentuan Modal Barang (<span class="ar">الْعَرَضُ</span>)</div>
+      <ul class="tree">
+        <li>Dalam redaksi teks ini, modal dapat berupa uang tunai (<span class="ar">عَيْناً</span>) maupun barang (<span class="ar">عَرَضاً</span>)</li>
+        <li>Dihitung berdasarkan nilai barang (<span class="ar">عَلَى قِيمَتِهِ</span>), bukan harga/patokannya (<span class="ar">دُونَ ثَمَنِهِ</span>)
+          <ul>
+            <li>Berlaku pada barang yang terpisah fisik satuannya (<span class="ar">مَا يَتَمَيَّزُ عَيْنُهُ</span>), seperti budak (<span class="ar">الرَّقِيقِ</span>) atau hewan (<span class="ar">الْحَيَوَانِ</span>)</li>
+            <li>Berlaku juga pada barang yang tidak terpisah fisik satuannya secara mandiri (<span class="ar">مَا لَا يَتَمَيَّزُ عَيْنُهُ</span>), seperti gandum (<span class="ar">الْحِنْطَةِ</span>) dan jelai (<span class="ar">الشَّعِيرِ</span>)</li>
+          </ul>
+        </li>
+      </ul>
+    </article>
+
+    <div class="footer-notice">
+      © Nurul Huda Alkautsar — Ringkasan Bab Qiradh &amp; Bab Syirkah (At-Talqin).<br />
+      Akses bersifat personal; dilarang menyalin, mencetak, atau menyebarluaskan materi tanpa izin.
+    </div>
+  </main>
+
+  <script>
+    // Nomor WhatsApp tujuan pengajuan akun: 6285732021081
+    const NOMOR_WA_ADMIN = "6285732021081";
+
+    // Daftar akun yang SUDAH ANDA SETUJUI: "ID_Pembeli": "SandiPembeli"
+    const DAFTAR_AKUN_DISETUJUI = {
+      "pembeli01": "SANDI01",
+      "pembeli02": "SANDI02"
+    };
+
+    const lockScreen = document.getElementById("lockScreen");
+    const readerView = document.getElementById("readerView");
+    const loginForm = document.getElementById("loginForm");
+    const idInput = document.getElementById("idInput");
+    const passwordInput = document.getElementById("passwordInput");
+    const errorMsg = document.getElementById("errorMsg");
+    const lockBtn = document.getElementById("lockBtn");
+    const activeReaderInfo = document.getElementById("activeReaderInfo");
+    const requestAccountBtn = document.getElementById("requestAccountBtn");
+
+    function perbaruiLinkWA() {
+      const idDiajukan = idInput.value.trim();
+      const sandiDiajukan = passwordInput.value.trim();
+      const pesan =
+        "Assalamu'alaikum, saya ingin mengajukan ID dan sandi untuk akses materi Fiqh (Qiradh & Syirkah).\n" +
+        "ID yang diinginkan: " + (idDiajukan || "-") + "\n" +
+        "Sandi yang diinginkan: " + (sandiDiajukan || "-");
+      const urlWA = "https://api.whatsapp.com/send?phone=" + NOMOR_WA_ADMIN + "&text=" + encodeURIComponent(pesan);
+      requestAccountBtn.setAttribute("href", urlWA);
+    }
+
+    idInput.addEventListener("input", perbaruiLinkWA);
+    passwordInput.addEventListener("input", perbaruiLinkWA);
+    perbaruiLinkWA();
+
+    loginForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      const idMasuk = idInput.value.trim();
+      const sandiMasuk = passwordInput.value.trim();
+      const sandiDisetujui = DAFTAR_AKUN_DISETUJUI[idMasuk];
+
+      if (sandiDisetujui && sandiDisetujui === sandiMasuk) {
+        errorMsg.textContent = "";
+        activeReaderInfo.textContent = "Pembaca Aktif: " + idMasuk;
+        lockScreen.style.display = "none";
+        readerView.style.display = "block";
+        idInput.value = "";
+        passwordInput.value = "";
+        perbaruiLinkWA();
+      } else {
+        errorMsg.textContent = "ID atau sandi belum terdaftar/disetujui atau tidak sesuai.";
+      }
+    });
+
+    lockBtn.addEventListener("click", function () {
+      readerView.style.display = "none";
+      activeReaderInfo.textContent = "Pembaca Aktif: -";
+      lockScreen.style.display = "flex";
+    });
+
+    document.addEventListener("contextmenu", function (e) {
+      e.preventDefault();
+    });
+
+    document.addEventListener("copy", function (e) {
+      e.preventDefault();
+    });
+
+    document.addEventListener("cut", function (e) {
+      e.preventDefault();
+    });
+
+    document.addEventListener("keydown", function (e) {
+      const key = e.key.toLowerCase();
+      if ((e.ctrlKey || e.metaKey) && ["c", "x", "a", "p", "s", "u"].includes(key)) {
+        e.preventDefault();
+      }
+      if (e.key === "F12") {
+        e.preventDefault();
+      }
+    });
+  </script>
+</body>
+</html>
