@@ -121,13 +121,28 @@
     }
 
     .reader {
+      position: relative;
+      overflow: hidden;
       display: none;
       max-width: 820px;
       margin: 0 auto;
       padding: 24px 18px 60px;
     }
 
+    .watermark-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 20;
+      display: none;
+      opacity: 0.11;
+      background-repeat: repeat;
+      transform: rotate(-22deg) scale(1.25);
+    }
+
     .topbar {
+      position: relative;
+      z-index: 25;
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 12px;
@@ -169,6 +184,8 @@
     }
 
     .chapter {
+      position: relative;
+      z-index: 10;
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 14px;
@@ -213,6 +230,8 @@
     }
 
     .footer-notice {
+      position: relative;
+      z-index: 10;
       text-align: center;
       font-size: 12px;
       color: var(--muted);
@@ -232,21 +251,21 @@
   <section class="lock-screen" id="lockScreen">
     <form class="lock-box" id="loginForm">
       <h1>Login Pembaca</h1>
-      <p>Masukkan ID dan sandi yang telah disetujui untuk membuka ringkasan Bab Qiradh &amp; Bab Syirkah (At-Talqin).</p>
+      <p>Masukkan email terdaftar dan PIN/kode akses untuk membuka ringkasan Bab Qiradh &amp; Bab Syirkah (At-Talqin).</p>
 
-      <label class="field-label" for="idInput">ID Pembaca</label>
-      <input type="text" id="idInput" placeholder="Masukkan ID terdaftar..." autocomplete="off" required />
+      <label class="field-label" for="emailInput">Email Terdaftar</label>
+      <input type="email" id="emailInput" placeholder="contoh@email.com" autocomplete="email" required />
 
-      <label class="field-label" for="passwordInput">Sandi</label>
-      <input type="password" id="passwordInput" placeholder="Masukkan sandi..." autocomplete="off" required />
+      <label class="field-label" for="pinInput">PIN / Kode Akses</label>
+      <input type="text" id="pinInput" placeholder="Contoh: 482910" autocomplete="off" inputmode="text" required />
 
       <button type="submit" class="btn-primary">Masuk &amp; Buka Materi</button>
       <div class="error-msg" id="errorMsg"></div>
 
       <div class="request-box">
-        Belum punya akun atau ingin mengajukan ID &amp; sandi sendiri? Akses aktif setelah disetujui pemilik materi.
+        Belum punya akses? Ajukan email &amp; permintaan PIN (Rp5.000) ke pemilik materi.
         <div>
-          <a class="btn-request" id="requestAccountBtn" href="https://api.whatsapp.com/send?phone=6285732021081" target="_blank" rel="noopener noreferrer">Ajukan ID &amp; Sandi via WhatsApp</a>
+          <a class="btn-request" id="requestEmailBtn" href="https://api.whatsapp.com/send?phone=6285732021081" target="_blank" rel="noopener noreferrer">Ajukan Akses via WhatsApp</a>
         </div>
       </div>
     </form>
@@ -261,6 +280,8 @@
       </div>
       <button type="button" class="btn-lock" id="lockBtn">Keluar / Kunci</button>
     </div>
+
+    <div class="watermark-layer" id="watermarkLayer" aria-hidden="true"></div>
 
     <article class="chapter">
       <h2>BAB QIRADH (MUDHARABAH) — <span class="ar">بَابُ الْقِرَاضِ</span></h2>
@@ -392,62 +413,92 @@
   </main>
 
   <script>
-    // Nomor WhatsApp tujuan pengajuan akun: 6285732021081
     const NOMOR_WA_ADMIN = "6285732021081";
 
-    // Daftar akun yang SUDAH ANDA SETUJUI: "ID_Pembeli": "SandiPembeli"
+    // Tulis email sesuai aslinya beserta PIN/kode aksesnya
     const DAFTAR_AKUN_DISETUJUI = {
-      "Nabilah": "Nabilah2006_",
-      "Sembarangwes": "sembarangwes"
+      "Pembeli01@Example.com": "482910",
+      "Budi.Santoso@Gmail.com": "FIQH26",
+      "guswaq5124@gmail.com":"4plwpj"
     };
+
+    const akunMap = new Map(
+      Object.entries(DAFTAR_AKUN_DISETUJUI).map(([email, pin]) => {
+        const emailBersih = email.trim();
+        return [
+          emailBersih.toLowerCase(),
+          { emailResmi: emailBersih, pin: String(pin).trim() }
+        ];
+      })
+    );
 
     const lockScreen = document.getElementById("lockScreen");
     const readerView = document.getElementById("readerView");
     const loginForm = document.getElementById("loginForm");
-    const idInput = document.getElementById("idInput");
-    const passwordInput = document.getElementById("passwordInput");
+    const emailInput = document.getElementById("emailInput");
+    const pinInput = document.getElementById("pinInput");
     const errorMsg = document.getElementById("errorMsg");
     const lockBtn = document.getElementById("lockBtn");
     const activeReaderInfo = document.getElementById("activeReaderInfo");
-    const requestAccountBtn = document.getElementById("requestAccountBtn");
+    const requestEmailBtn = document.getElementById("requestEmailBtn");
+    const watermarkLayer = document.getElementById("watermarkLayer");
 
-    function perbaruiLinkWA() {
-      const idDiajukan = idInput.value.trim();
-      const sandiDiajukan = passwordInput.value.trim();
-      const pesan =
-        "Assalamu'alaikum, saya ingin mengajukan ID dan sandi untuk akses materi Fiqh (Qiradh & Syirkah).\n" +
-        "ID yang diinginkan: " + (idDiajukan || "-") + "\n" +
-        "Sandi yang diinginkan: " + (sandiDiajukan || "-");
-      const urlWA = "https://api.whatsapp.com/send?phone=" + NOMOR_WA_ADMIN + "&text=" + encodeURIComponent(pesan);
-      requestAccountBtn.setAttribute("href", urlWA);
+    function setWatermark(emailText) {
+      if (!emailText) {
+        watermarkLayer.style.display = "none";
+        watermarkLayer.style.backgroundImage = "none";
+        return;
+      }
+
+      const safeText = emailText.replace(/[<>&"]/g, "");
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" width="320" height="180">
+          <text x="16" y="95" fill="#172033" font-size="16" font-family="system-ui, sans-serif" font-weight="600">
+            ${safeText}
+          </text>
+        </svg>
+      `;
+      watermarkLayer.style.backgroundImage = `url("data:image/svg+xml;utf8,${encodeURIComponent(svg)}")`;
+      watermarkLayer.style.display = "block";
     }
 
-    idInput.addEventListener("input", perbaruiLinkWA);
-    passwordInput.addEventListener("input", perbaruiLinkWA);
+    function perbaruiLinkWA() {
+      const emailDiajukan = emailInput.value.trim();
+      const pesan =
+        "Assalamu'alaikum, saya ingin mengajukan akses materi Fiqh (Qiradh & Syirkah) seharga Rp5.000.\n" +
+        "Email saya: " + (emailDiajukan || "-") + "\n" +
+        "Mohon info pembayaran (QRIS/transfer) dan PIN akses setelah konfirmasi.";
+      const urlWA = "https://api.whatsapp.com/send?phone=" + NOMOR_WA_ADMIN + "&text=" + encodeURIComponent(pesan);
+      requestEmailBtn.setAttribute("href", urlWA);
+    }
+
+    emailInput.addEventListener("input", perbaruiLinkWA);
     perbaruiLinkWA();
 
     loginForm.addEventListener("submit", function (e) {
       e.preventDefault();
-      const idMasuk = idInput.value.trim();
-      const sandiMasuk = passwordInput.value.trim();
-      const sandiDisetujui = DAFTAR_AKUN_DISETUJUI[idMasuk];
+      const emailMasuk = emailInput.value.trim().toLowerCase();
+      const pinMasuk = pinInput.value.trim();
+      const akun = akunMap.get(emailMasuk);
 
-      if (sandiDisetujui && sandiDisetujui === sandiMasuk) {
+      if (akun && akun.pin === pinMasuk) {
         errorMsg.textContent = "";
-        activeReaderInfo.textContent = "Pembaca Aktif: " + idMasuk;
+        activeReaderInfo.textContent = "Pembaca Aktif: " + akun.emailResmi;
+        setWatermark(akun.emailResmi);
         lockScreen.style.display = "none";
         readerView.style.display = "block";
-        idInput.value = "";
-        passwordInput.value = "";
+        emailInput.value = "";
+        pinInput.value = "";
         perbaruiLinkWA();
       } else {
-        errorMsg.textContent = "ID atau sandi belum terdaftar/disetujui atau tidak sesuai.";
+        errorMsg.textContent = "Email belum terdaftar atau PIN/kode akses tidak sesuai.";
       }
     });
 
     lockBtn.addEventListener("click", function () {
       readerView.style.display = "none";
       activeReaderInfo.textContent = "Pembaca Aktif: -";
+      setWatermark("");
       lockScreen.style.display = "flex";
     });
 
