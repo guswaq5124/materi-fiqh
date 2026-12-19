@@ -79,6 +79,31 @@
       -webkit-user-select: text;
     }
 
+    .pin-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .pin-wrap input {
+      margin-bottom: 0;
+      padding-right: 78px;
+    }
+
+    .btn-toggle-pin {
+      position: absolute;
+      right: 8px;
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: #f8fafc;
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
     .lock-box button.btn-primary {
       width: 100%;
       padding: 12px 14px;
@@ -254,10 +279,31 @@
       <p>Masukkan email terdaftar dan PIN/kode akses untuk membuka ringkasan Bab Qiradh &amp; Bab Syirkah (At-Talqin).</p>
 
       <label class="field-label" for="emailInput">Email Terdaftar</label>
-      <input type="email" id="emailInput" placeholder="contoh@email.com" autocomplete="email" required />
+      <input
+        type="email"
+        id="emailInput"
+        placeholder="contoh@email.com"
+        autocomplete="email"
+        autocapitalize="off"
+        autocorrect="off"
+        spellcheck="false"
+        required
+      />
 
       <label class="field-label" for="pinInput">PIN / Kode Akses</label>
-      <input type="text" id="pinInput" placeholder="Contoh: 482910" autocomplete="off" inputmode="text" required />
+      <div class="pin-wrap">
+        <input
+          type="password"
+          id="pinInput"
+          placeholder="••••••"
+          autocomplete="off"
+          autocapitalize="off"
+          autocorrect="off"
+          spellcheck="false"
+          required
+        />
+        <button type="button" class="btn-toggle-pin" id="togglePinBtn" aria-pressed="false">Lihat</button>
+      </div>
 
       <button type="submit" class="btn-primary">Masuk &amp; Buka Materi</button>
       <div class="error-msg" id="errorMsg"></div>
@@ -408,18 +454,17 @@
 
     <div class="footer-notice">
       © Nurul Huda Alkautsar — Ringkasan Bab Qiradh &amp; Bab Syirkah (At-Talqin).<br />
-      Akses bersifat personal; dilarang menyalin, mencetak, atau menyebarluaskan materi tanpa izin.
+      Akses bersifat personal; dilarang menyalin, mencetak, atau menyebarluaskan materi tanpa izin.<br />
+      Jika terbukti melanggar, maka akses akan dicabut.
     </div>
   </main>
 
   <script>
     const NOMOR_WA_ADMIN = "6285732021081";
 
-    // Tulis email sesuai aslinya beserta PIN/kode aksesnya
+    // Tulis email sesuai aslinya beserta kunci akses 6 karakter (angka & huruf kecil acak)
     const DAFTAR_AKUN_DISETUJUI = {
-      "Pembeli01@Example.com": "482910",
-      "Budi.Santoso@Gmail.com": "FIQH26",
-      "guswaq5124@gmail.com":"4plwpj",
+      "guswaq5124@gmail.com": "4plwpj",
       "rorounaisa@gmail.com":"2q3iup"
     };
 
@@ -428,7 +473,7 @@
         const emailBersih = email.trim();
         return [
           emailBersih.toLowerCase(),
-          { emailResmi: emailBersih, pin: String(pin).trim() }
+          { emailResmi: emailBersih, pin: String(pin).trim().toLowerCase() }
         ];
       })
     );
@@ -438,11 +483,25 @@
     const loginForm = document.getElementById("loginForm");
     const emailInput = document.getElementById("emailInput");
     const pinInput = document.getElementById("pinInput");
+    const togglePinBtn = document.getElementById("togglePinBtn");
     const errorMsg = document.getElementById("errorMsg");
     const lockBtn = document.getElementById("lockBtn");
     const activeReaderInfo = document.getElementById("activeReaderInfo");
     const requestEmailBtn = document.getElementById("requestEmailBtn");
     const watermarkLayer = document.getElementById("watermarkLayer");
+
+    function resetPinVisibility() {
+      pinInput.type = "password";
+      togglePinBtn.textContent = "Lihat";
+      togglePinBtn.setAttribute("aria-pressed", "false");
+    }
+
+    togglePinBtn.addEventListener("click", function () {
+      const sedangTersembunyi = pinInput.type === "password";
+      pinInput.type = sedangTersembunyi ? "text" : "password";
+      togglePinBtn.textContent = sedangTersembunyi ? "Sembunyi" : "Lihat";
+      togglePinBtn.setAttribute("aria-pressed", String(sedangTersembunyi));
+    });
 
     function setWatermark(emailText) {
       if (!emailText) {
@@ -479,7 +538,7 @@
     loginForm.addEventListener("submit", function (e) {
       e.preventDefault();
       const emailMasuk = emailInput.value.trim().toLowerCase();
-      const pinMasuk = pinInput.value.trim();
+      const pinMasuk = pinInput.value.trim().toLowerCase();
       const akun = akunMap.get(emailMasuk);
 
       if (akun && akun.pin === pinMasuk) {
@@ -490,6 +549,7 @@
         readerView.style.display = "block";
         emailInput.value = "";
         pinInput.value = "";
+        resetPinVisibility();
         perbaruiLinkWA();
       } else {
         errorMsg.textContent = "Email belum terdaftar atau PIN/kode akses tidak sesuai.";
@@ -500,6 +560,7 @@
       readerView.style.display = "none";
       activeReaderInfo.textContent = "Pembaca Aktif: -";
       setWatermark("");
+      resetPinVisibility();
       lockScreen.style.display = "flex";
     });
 
